@@ -1,0 +1,6 @@
+.env
+*.secret*
+*.local.json
+node_modules/
+.DS_Store
+Thumbs.db
