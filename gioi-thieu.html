@@ -174,14 +174,12 @@
       <div class="eyebrow">0 đồng · 1-Click dựng 4 tab Sheet · Bảo vệ tuyệt đối Important &amp; Classroom</div>
       <h1>Lịch tuần 2 tầng:<br />Khối lớn cố định, việc Q1–Q4 tự ghim vào Ghi chú</h1>
       <p class="lead">
-        Giải quyết trọn vẹn 3 nỗi đau: <strong>không phải kéo-thả lịch mỗi tuần</strong> (<code>clone</code> sạch ghi chú cũ),
-        <strong>vào ca là biết việc quan trọng nhất</strong> (Highlight + Eisenhower Q1–Q4 tự chèn vào <code>description</code> khối lớn),
-        và <strong>vỡ lịch giữa tuần không bỏ ngang</strong> (<code>doi</code> / <code>san 15p</code> + <code>DriftLog</code>).
+        Giữ lịch tuần sạch gọn (<code>Đi làm</code>, <code>Học sâu</code>, <code>Đệm</code>). Tối hôm trước mở <strong>Bảng Eisenhower 4 ô (Web App)</strong> hoặc nhắn Telegram — tự chèn checklist vào <code>description</code> của khối lớn ngày mai, cuối tuần gõ <code>clone</code> là xóa sạch ghi chú cũ.
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#setup">Bắt đầu cài trong 5 phút</a>
-        <a class="btn" href="#cmds">Xem 10 lệnh dùng hàng ngày</a>
-        <a class="btn" href="./README.md">Mở README.md</a>
+        <a class="btn" href="#webapp">Bảng 4 ô (Web App)</a>
+        <a class="btn" href="#cmds">Xem lệnh Telegram</a>
       </div>
     </header>
 
@@ -251,15 +249,44 @@ Link Meet cuộc họp nhóm: meet.google.com/xxx-yyyy-zzz</pre>
       </div>
     </section>
 
+    <!-- WEB APP 4-BOX PLANNER -->
+    <section class="section" id="webapp">
+      <div class="section-head">
+        <h2>3. Bảng Eisenhower 4 ô (Web App — lên lịch tối hôm trước)</h2>
+        <span class="sub">Nhúng sẵn trong Code.gs · Mở 1 link trên laptop hoặc ghim ra màn hình điện thoại</span>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge b-blue">Gõ &amp; Xếp nhanh</span>
+          <h3>4 ô Q1 · Q2 · Q3 · Q4</h3>
+          <p>Mặc định chọn <strong>Ngày mai</strong>, tự tải các khối lớn của ngày mai (vd: <code>Đi làm 08:00–17:00</code>) và đếm cảnh báo mềm <code>Q1+Q2 ≤ 4</code>.</p>
+        </div>
+        <div class="card">
+          <span class="badge b-green">1 chạm đồng bộ</span>
+          <h3>🚀 Đẩy sang Calendar</h3>
+          <p>Ghi thẳng vào <code>Tasks_Eisenhower</code> và tự chèn checklist gọn vào ghi chú khối lớn ngày mai (giữ nguyên link Meet gốc!).</p>
+        </div>
+        <div class="card">
+          <span class="badge b-amber">Không lo sót việc</span>
+          <h3>🧹 Reset &amp; → Sang mai</h3>
+          <p>Nút <strong>Reset bảng</strong> chỉ xóa bảng nháp trên màn hình (giữ lịch sử Sheet). Việc sót hôm nay bấm <strong>→ Sang mai</strong> khỏi gõ lại.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- COMMANDS -->
     <section class="section" id="cmds">
       <div class="section-head">
-        <h2>3. 10 lệnh nhắn hàng ngày (bấm để chép)</h2>
+        <h2>4. Các lệnh nhắn hàng ngày (bấm để chép)</h2>
         <span class="sub">Hỗ trợ cả Tầng 1 (tức thì 0đ) lẫn Tầng 2 (Gemini AI khi thêm LLM_API_KEY)</span>
       </div>
       <div class="cmd-list">
         <button class="cmd" data-copy="hl Hoàn thành báo cáo tuần @đi làm">
           <div><code>hl Hoàn thành báo cáo tuần @đi làm</code><span class="d">Chốt 1 Highlight hôm nay + đưa lên dòng đầu khối Đi làm</span></div>
+          <span class="copy">Chép</span>
+        </button>
+        <button class="cmd" data-copy="mai q1 Gửi slide @đi làm">
+          <div><code>mai q1 Gửi slide @đi làm</code><span class="d">Lên việc trước cho NGÀY MAI (ghim thẳng khối ngày mai)</span></div>
           <span class="copy">Chép</span>
         </button>
         <button class="cmd" data-copy="q1 Fix lỗi login @đi làm">
@@ -270,12 +297,16 @@ Link Meet cuộc họp nhóm: meet.google.com/xxx-yyyy-zzz</pre>
           <div><code>q2 Học bài JOIN SQL</code><span class="d">Thêm việc Q2 (tự tìm khối lớn nhất trong ngày)</span></div>
           <span class="copy">Chép</span>
         </button>
-        <button class="cmd" data-copy="q3 Trả lời email khách">
-          <div><code>q3 Trả lời email khách</code><span class="d">Thêm việc Q3 — gom làm batch cuối ca</span></div>
+        <button class="cmd" data-copy="con">
+          <div><code>con</code><span class="d">Chỉ hiện các việc CHƯA XONG (Todo) hôm nay</span></div>
+          <span class="copy">Chép</span>
+        </button>
+        <button class="cmd" data-copy="mai">
+          <div><code>mai</code><span class="d">Xem trước toàn bộ kế hoạch ngày mai đã ghim</span></div>
           <span class="copy">Chép</span>
         </button>
         <button class="cmd" data-copy="today">
-          <div><code>today</code><span class="d">Xem việc hôm nay kèm #số dòng để gõ “xong”</span></div>
+          <div><code>today</code><span class="d">Xem tất cả việc hôm nay kèm #số dòng để gõ “xong”</span></div>
           <span class="copy">Chép</span>
         </button>
         <button class="cmd" data-copy="xong">
@@ -308,7 +339,7 @@ Link Meet cuộc họp nhóm: meet.google.com/xxx-yyyy-zzz</pre>
     <!-- 4-STEP SETUP -->
     <section class="section" id="setup">
       <div class="section-head">
-        <h2>4. Hướng dẫn cài đặt trong 5 phút (cho người mới)</h2>
+        <h2>5. Hướng dẫn cài đặt trong 5 phút (cho người mới)</h2>
         <span class="sub">Miễn phí 0 đồng · Không cần cài phần mềm trên máy tính</span>
       </div>
       <div class="grid-4">
@@ -333,12 +364,16 @@ Link Meet cuộc họp nhóm: meet.google.com/xxx-yyyy-zzz</pre>
           <p>Thêm <code>CAL_BOT_TOKEN</code>, <code>TELEGRAM_CHAT_ID</code> trong <strong>Thuộc tính của tập lệnh</strong> → chạy <code>switchToPollingMode</code> (+ <code>setupEveningTrigger</code>).</p>
         </div>
       </div>
+      <div class="callout" style="margin-top:14px;">
+        <strong>Bước 5 (Tùy chọn) — Bật Bảng Eisenhower 4 ô (Web App):</strong>
+        Bấm <strong>Triển khai → Tùy chọn triển khai mới → Ứng dụng web</strong> · Chọn <em>Thực thi: Tôi</em> &amp; <em>Quyền truy cập: Chỉ mình tôi</em> → lưu link ra bookmark / màn hình chính điện thoại!
+      </div>
     </section>
 
     <!-- 4 TABS -->
     <section class="section">
       <div class="section-head">
-        <h2>5. 4 tab trong Google Sheet Weekly_Calendar_Hub</h2>
+        <h2>6. 4 tab trong Google Sheet Weekly_Calendar_Hub</h2>
       </div>
       <div class="grid-2">
         <div class="card">
