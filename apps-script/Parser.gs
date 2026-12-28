@@ -34,6 +34,8 @@ function parseCalendarCommand_(rawText) {
 
   if (lower === '/start' || lower === '/help' || lower === 'help') return { cmd: 'help' };
   if (lower === 'today' || lower === '/today' || lower === 'list' || lower === '/list') return { cmd: 'today' };
+  if (lower === 'con' || lower === '/con' || lower === 'chua' || lower === 'pending') return { cmd: 'con' };
+  if (lower === 'mai' || lower === '/mai' || lower === 'tomorrow') return { cmd: 'mai' };
   if (lower === 'clone' || lower === '/clone') return { cmd: 'clone' };
   if (lower === 'drift' || lower === '/drift') return { cmd: 'drift' };
 
@@ -70,8 +72,17 @@ function parseCalendarCommand_(rawText) {
     }
   }
 
-  // hl <tiêu đề> [@khối] — Highlight hôm nay (mặc định Q1)
-  const hlMatch = text.match(/^(?:\/)?(?:hl|highlight|mit)\s+(.+)$/i);
+  // Hỗ trợ tiền tố "mai " để lên việc cho ngày mai: "mai q1 ..." hoặc "mai hl ..."
+  let dateOffset = 0;
+  let taskText = text;
+  const maiPrefix = taskText.match(/^(?:\/)?(?:mai|tomorrow)\s+(.+)$/i);
+  if (maiPrefix) {
+    dateOffset = 1;
+    taskText = maiPrefix[1].trim();
+  }
+
+  // hl <tiêu đề> [@khối] — Highlight (mặc định Q1)
+  const hlMatch = taskText.match(/^(?:\/)?(?:hl|highlight|mit)\s+(.+)$/i);
   if (hlMatch) {
     const parts = extractTargetBlock_(hlMatch[1]);
     return {
@@ -80,12 +91,13 @@ function parseCalendarCommand_(rawText) {
       isHighlight: true,
       title: parts.cleanTitle,
       targetBlock: parts.targetBlock,
+      dateOffset: dateOffset,
       via: 'Rule'
     };
   }
 
   // q1 / q2 / q3 / q4 <tiêu đề> [@khối]
-  const qMatch = text.match(/^(?:\/)?(q[1-4])\s+(.+)$/i);
+  const qMatch = taskText.match(/^(?:\/)?(q[1-4])\s+(.+)$/i);
   if (qMatch) {
     const parts = extractTargetBlock_(qMatch[2]);
     return {
@@ -94,12 +106,13 @@ function parseCalendarCommand_(rawText) {
       isHighlight: false,
       title: parts.cleanTitle,
       targetBlock: parts.targetBlock,
+      dateOffset: dateOffset,
       via: 'Rule'
     };
   }
 
   // Câu tự nhiên không có tiền tố -> thử Tầng 2 (AI) nếu có key, không thì mặc định Q2
-  return { cmd: 'natural', rawText: text };
+  return { cmd: 'natural', rawText: taskText, dateOffset: dateOffset };
 }
 
 function callCalendarLLM_(rawText) {
@@ -158,7 +171,10 @@ function resolveCalendarInput_(rawText) {
   if (parsed.cmd !== 'natural') return parsed;
 
   const aiRes = callCalendarLLM_(parsed.rawText);
-  if (aiRes) return aiRes;
+  if (aiRes) {
+    aiRes.dateOffset = parsed.dateOffset || 0;
+    return aiRes;
+  }
 
   const parts = extractTargetBlock_(parsed.rawText);
   return {
@@ -167,6 +183,7 @@ function resolveCalendarInput_(rawText) {
     isHighlight: false,
     title: parts.cleanTitle,
     targetBlock: parts.targetBlock,
+    dateOffset: parsed.dateOffset || 0,
     via: 'Fallback'
   };
 }

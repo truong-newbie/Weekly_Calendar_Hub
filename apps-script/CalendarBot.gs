@@ -49,10 +49,9 @@ function countTodayQ12Todo_(dateStr, tz) {
   return cnt;
 }
 
-function buildTodaySummary_(cfg) {
-  const today = Utilities.formatDate(new Date(), cfg.TIMEZONE, 'yyyy-MM-dd');
+function buildDaySummary_(dateStr, label, onlyTodo, cfg) {
   const sheet = getCalSpreadsheet_().getSheetByName('Tasks_Eisenhower');
-  const lines = ['📅 <b>EISENHOWER HÔM NAY (' + today + ')</b>'];
+  const lines = ['📅 <b>' + label + ' (' + dateStr + ')</b>'];
   let count = 0;
 
   if (sheet) {
@@ -62,12 +61,13 @@ function buildTodaySummary_(cfg) {
       const dStr = Object.prototype.toString.call(rawDate) === '[object Date]'
         ? Utilities.formatDate(rawDate, cfg.TIMEZONE, 'yyyy-MM-dd')
         : String(rawDate || '').slice(0, 10);
-      if (dStr !== today) continue;
+      if (dStr !== dateStr) continue;
       const q = String(rows[i][2] || 'Q2').trim();
       const hl = String(rows[i][3] || '').toUpperCase() === 'YES';
       const title = String(rows[i][4] || '').trim();
       const block = String(rows[i][5] || '').trim();
       const status = String(rows[i][6] || 'Todo').trim();
+      if (onlyTodo && status !== 'Todo') continue;
       const icon = status === 'Done' ? '✅' : (hl ? '⭐' : (q === 'Q1' ? '🔥' : q === 'Q2' ? '🎯' : q === 'Q3' ? '⚡' : '🗑'));
       const blkTag = block ? ' <i>(@' + escapeCalHtml_(block) + ')</i>' : '';
       lines.push(icon + ' <b>#' + (i + 1) + '</b> [' + q + '] ' + escapeCalHtml_(title) + blkTag);
@@ -76,11 +76,27 @@ function buildTodaySummary_(cfg) {
   }
 
   if (!count) {
-    lines.push('Chưa có việc nào hôm nay. Thử nhắn: <code>hl Báo cáo tuần @đi làm</code>');
+    lines.push(onlyTodo ? '🎉 Không còn việc nào chưa làm!' : 'Chưa có việc nào. Thử nhắn: <code>hl Báo cáo tuần @đi làm</code>');
   } else {
     lines.push('\n<i>Gõ "xong &lt;số&gt;" (hoặc "xong" để đóng Highlight).</i>');
   }
   return lines.join('\n');
+}
+
+function buildTodaySummary_(cfg) {
+  const today = Utilities.formatDate(new Date(), cfg.TIMEZONE, 'yyyy-MM-dd');
+  return buildDaySummary_(today, 'EISENHOWER HÔM NAY', false, cfg);
+}
+
+function buildPendingSummary_(cfg) {
+  const today = Utilities.formatDate(new Date(), cfg.TIMEZONE, 'yyyy-MM-dd');
+  return buildDaySummary_(today, 'VIỆC CHƯA XONG HÔM NAY', true, cfg);
+}
+
+function buildTomorrowSummary_(cfg) {
+  const tom = new Date(Date.now() + 86400000);
+  const tomStr = Utilities.formatDate(tom, cfg.TIMEZONE, 'yyyy-MM-dd');
+  return buildDaySummary_(tomStr, 'KẾ HOẠCH NGÀY MAI', false, cfg);
 }
 
 function markEisenhowerDone_(rowNum, cfg) {
@@ -213,7 +229,8 @@ function handleCalUpdate_(update) {
         '🗓 <b>Calendar Coach Bot (2 Tầng)</b>',
         '• <code>hl Báo cáo tuần @đi làm</code> — chốt 1 Highlight hôm nay',
         '• <code>q1/q2/q3/q4 Tên việc @tên khối</code> — xếp Eisenhower &amp; chèn vào ghi chú khối Calendar',
-        '• <code>today</code> — xem việc hôm nay kèm #số dòng',
+        '• <code>today</code> · <code>con</code> (chưa xong) · <code>mai</code> (kế hoạch ngày mai)',
+        '• <code>mai q1 Tên việc @đi làm</code> — lên việc trước cho ngày mai',
         '• <code>xong</code> hoặc <code>xong 3</code> — đánh dấu hoàn thành',
         '• <code>clone</code> — nhân bản lịch tuần sau (xóa sạch ghi chú cũ)',
         '• <code>doi 14h-16h</code> / <code>san</code> — chữa lành lịch khi kẹt (cấm đụng Important/Classroom)',
@@ -227,6 +244,16 @@ function handleCalUpdate_(update) {
 
   if (parsed.cmd === 'today') {
     sendCalTelegram_(buildTodaySummary_(cfg), 'HTML', chatId);
+    return;
+  }
+
+  if (parsed.cmd === 'con') {
+    sendCalTelegram_(buildPendingSummary_(cfg), 'HTML', chatId);
+    return;
+  }
+
+  if (parsed.cmd === 'mai') {
+    sendCalTelegram_(buildTomorrowSummary_(cfg), 'HTML', chatId);
     return;
   }
 
@@ -292,7 +319,10 @@ function handleCalUpdate_(update) {
   // Thêm việc Eisenhower Q1–Q4 / Highlight + tự chèn vào description khối Calendar lớn
   if (parsed.cmd === 'task') {
     const now = new Date();
-    const today = Utilities.formatDate(now, cfg.TIMEZONE, 'yyyy-MM-dd');
+    const offsetDays = parsed.dateOffset || 0;
+    const targetDateObj = new Date(now.getTime() + offsetDays * 86400000);
+    const targetDateStr = Utilities.formatDate(targetDateObj, cfg.TIMEZONE, 'yyyy-MM-dd');
+    const dayLabel = offsetDays === 1 ? 'Ngày mai (' + targetDateStr + ')' : 'Hôm nay';
     const sheet = getCalSpreadsheet_().getSheetByName('Tasks_Eisenhower');
     if (!sheet) {
       sendCalTelegram_('⚠️ Chưa có tab Tasks_Eisenhower. Hãy chạy hàm initCalendarSheet() trong Apps Script.', null, chatId);
@@ -302,7 +332,7 @@ function handleCalUpdate_(update) {
     let calEv = null;
     let blockTitle = parsed.targetBlock || '';
     if (parsed.quadrant !== 'Q4') {
-      const found = findTargetMacroEvent_(today, parsed.targetBlock, cfg);
+      const found = findTargetMacroEvent_(targetDateStr, parsed.targetBlock, cfg);
       if (found) {
         calEv = found.ev;
         blockTitle = found.title;
@@ -312,7 +342,7 @@ function handleCalUpdate_(update) {
     const taskId = 'cc-' + Utilities.formatDate(now, cfg.TIMEZONE, 'yyyyMMddHHmmss');
     sheet.appendRow([
       taskId,
-      today,
+      targetDateStr,
       parsed.quadrant,
       parsed.isHighlight ? 'YES' : 'NO',
       parsed.title,
@@ -324,16 +354,16 @@ function handleCalUpdate_(update) {
     const rowNum = sheet.getLastRow();
 
     if (calEv) {
-      syncEventChecklistFromSheet_(calEv, today, blockTitle, cfg);
+      syncEventChecklistFromSheet_(calEv, targetDateStr, blockTitle, cfg);
     }
 
-    const q12Count = countTodayQ12Todo_(today, cfg.TIMEZONE);
+    const q12Count = countTodayQ12Todo_(targetDateStr, cfg.TIMEZONE);
     const wipWarn = (q12Count > cfg.WIP_LIMIT_Q12)
-      ? '\n⚠️ <b>Cảnh báo WIP:</b> Hôm nay đã có <b>' + q12Count + '</b> việc Q1+Q2 (giới hạn khuyến nghị ≤ ' + cfg.WIP_LIMIT_Q12 + '). Cân nhắc đẩy bớt sang Q4/ngày mai!'
+      ? '\n⚠️ <b>Cảnh báo WIP:</b> ' + dayLabel + ' đã có <b>' + q12Count + '</b> việc Q1+Q2 (giới hạn khuyến nghị ≤ ' + cfg.WIP_LIMIT_Q12 + '). Cân nhắc đẩy bớt sang Q4/ngày khác!'
       : '';
     const calLine = calEv
-      ? '\n🗓 Đã ghim vào ghi chú khối: <b>' + escapeCalHtml_(blockTitle) + '</b>'
-      : (parsed.quadrant === 'Q4' ? '\n🗑 Đưa vào Q4 (Danh sách KHÔNG làm — không nhét lên Calendar).' : '\nℹ️ Chưa tìm thấy khối Calendar phù hợp hôm nay (đã lưu vào Sheet).');
+      ? '\n🗓 Đã ghim vào ghi chú khối (' + dayLabel + '): <b>' + escapeCalHtml_(blockTitle) + '</b>'
+      : (parsed.quadrant === 'Q4' ? '\n🗑 Đưa vào Q4 (Danh sách KHÔNG làm — không nhét lên Calendar).' : '\nℹ️ Chưa tìm thấy khối Calendar phù hợp ngày ' + targetDateStr + ' (đã lưu vào Sheet).');
     const icon = parsed.isHighlight ? '⭐ HIGHLIGHT' : ('[' + parsed.quadrant + ']');
     const starter = parsed.isHighlight ? '\n⏱ <i>Mẹo 10 phút: mở đúng việc này lên và làm 10 phút đầu ngay khi vào ca!</i>' : '';
 
