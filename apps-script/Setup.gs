@@ -8,6 +8,54 @@ function applyCalBorder_(range, colorHex) {
   range.setBorder(true, true, true, true, true, true, colorHex || '#CBD5E1', SpreadsheetApp.BorderStyle.SOLID);
 }
 
+/**
+ * TỰ ĐỘNG tìm & lưu TELEGRAM_CHAT_ID từ tin nhắn gần nhất ("hi") bạn gửi cho Bot.
+ * Người dùng KHÔNG cần mở URL JSON getUpdates thủ công nữa!
+ */
+function findMyChatId() {
+  const props = PropertiesService.getScriptProperties();
+  const token = String(props.getProperty('CAL_BOT_TOKEN') || '').trim();
+  if (!token) {
+    throw new Error('Hãy điền CAL_BOT_TOKEN trong Cài đặt dự án -> Thuộc tính của tập lệnh trước!');
+  }
+  const url = 'https://api.telegram.org/bot' + token + '/getUpdates?timeout=0&limit=10';
+  const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  const data = JSON.parse(res.getContentText() || '{}');
+  if (!data || !data.ok || !Array.isArray(data.result) || !data.result.length) {
+    throw new Error('Chưa thấy tin nhắn nào gửi tới Bot. Hãy mở Bot trên Telegram, bấm Start và nhắn "hi", rồi bấm Chạy lại!');
+  }
+  for (let i = data.result.length - 1; i >= 0; i--) {
+    const upd = data.result[i];
+    const msg = upd.message || upd.edited_message;
+    if (msg && msg.chat && msg.chat.id !== undefined) {
+      const id = String(msg.chat.id);
+      props.setProperty('TELEGRAM_CHAT_ID', id);
+      Logger.log('✅ Đã tự động tìm & lưu TELEGRAM_CHAT_ID = ' + id);
+      return id;
+    }
+  }
+  throw new Error('Chưa đọc được chat_id. Hãy nhắn "hi" trực tiếp cho Bot rồi chạy lại!');
+}
+
+/**
+ * HÀM CÀI ĐẶT 1-CLICK DUY NHẤT (nằm đầu file Code.gs để không cần mở dropdown chọn hàm!)
+ * Tự động: (1) Dựng đủ 4 tab đẹp -> (2) Tự tìm Chat ID nếu trống -> (3) Bật Polling 1 phút + nhắc 21:00.
+ */
+function setupAll() {
+  initCalendarSheet();
+  const secrets = getCalSecrets_();
+  if (!secrets.botToken) {
+    Logger.log('⚠️ Đã dựng xong 4 tab đẹp! Hãy điền CAL_BOT_TOKEN trong Cài đặt dự án -> Thuộc tính của tập lệnh, nhắn "hi" cho Bot, rồi bấm Chạy setupAll() lại 1 lần để bật Bot.');
+    return;
+  }
+  if (!secrets.chatId) {
+    findMyChatId();
+  }
+  switchToPollingMode();
+  setupEveningTrigger();
+  Logger.log('🎉 Hoàn tất cài đặt Weekly_Calendar_Hub! Bạn có thể nhắn "hl ..." hoặc "today" vào Bot Telegram ngay.');
+}
+
 function initCalendarSheet() {
   const ss = getCalSpreadsheet_();
   ss.setSpreadsheetLocale('vi_VN');

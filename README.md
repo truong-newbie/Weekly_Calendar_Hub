@@ -7,30 +7,30 @@ Bot Telegram độc lập + Google Sheet (`Weekly_Calendar_Hub`, dựng **4 tab 
 
 ---
 
-## Cài đặt trong 5 phút (không cần biết code)
+## Cài đặt trong 3 bước (~2 phút, không cần biết code)
 
-### Bước 1 — Tạo Bot Telegram mới (~30 giây)
+### Bước 1 — Tạo Bot Telegram mới (30 giây)
 1. Mở Telegram → tìm **`@BotFather`** → nhắn `/newbot` → đặt tên & username → copy **`CAL_BOT_TOKEN`**.
-2. Bấm **Start** vào bot vừa tạo → nhắn `hi`.
-3. Mở `https://api.telegram.org/bot<TOKEN>/getUpdates` → lấy số `"id"` trong `"chat":{"id":...}` làm **`TELEGRAM_CHAT_ID`**.
+2. Bấm **Start** vào bot vừa tạo → nhắn **`hi`**. *(Không cần tự tìm Chat ID — code sẽ tự lấy giúp bạn!)*
 
-### Bước 2 — Tạo Google Sheet & Dán `Code.gs` (~2 phút)
-1. Tạo 1 **Google Trang tính trắng** mới (đặt tên vd: `Weekly_Calendar_Hub`).
-2. Vào **Tiện ích mở rộng → Apps Script**.
-3. Copy toàn bộ file [`apps-script/Code.gs`](./apps-script/Code.gs) dán đè vào **`Mã.gs`** → bấm **`Ctrl + S`**.
-
-### Bước 3 — Dựng Full 4 tab đẹp bằng 1 nút bấm (~1 phút)
-1. Chọn hàm **`initCalendarSheet`** ở thanh trên → bấm **Chạy** (cấp quyền 1 lần).
-2. Sheet tự mọc đủ **4 tab đẹp + biểu đồ cột**: `TongQuan`, `Tasks_Eisenhower`, `DriftLog`, `Config`.
-
-### Bước 4 — Điền Token & Bật Bot (~1 phút)
-1. Vào **Cài đặt dự án (bánh răng) → Thuộc tính của tập lệnh**:
+### Bước 2 — Tạo Google Sheet & Dán đúng 1 file `Code.gs` (1 phút)
+1. Tạo 1 **Google Trang tính trắng** mới (đặt tên vd: `Weekly_Calendar_Hub`) → vào **Tiện ích mở rộng → Apps Script**.
+2. Mở file [Code.gs (tải bản Raw trực tiếp)](https://raw.githubusercontent.com/truong-newbie/Weekly_Calendar_Hub/main/apps-script/Code.gs) → **`Ctrl + A` → `Ctrl + C`** *(đừng bôi đen thủ công trên GitHub)* → dán đè vào **`Mã.gs`** → **`Ctrl + S`**.
+3. Vào **Cài đặt dự án (bánh răng) → Thuộc tính của tập lệnh**, thêm **duy nhất 1 dòng**:
    - `CAL_BOT_TOKEN` = *(token bot từ `@BotFather`)*
-   - `TELEGRAM_CHAT_ID` = *(Chat ID cá nhân)*
-   - *(Tùy chọn)* `LLM_API_KEY` = *(Gemini API key — để trống vẫn chạy bằng lệnh `q1..q4/hl`)*
-2. Quay lại **`< >` (Trình biên tập)**:
-   - Chọn **`switchToPollingMode`** → bấm **Chạy** *(bật Polling 1 phút/lần)*.
-   - *(Tùy chọn)* Chọn **`setupEveningTrigger`** → bấm **Chạy** *(bật nhắc Shut-down Ritual lúc `21:00` mỗi tối)*.
+
+### Bước 3 — Bấm **Chạy** đúng 1 lần (`setupAll`) (30 giây)
+1. Quay lại **`< >` (Trình biên tập)** → hàm **`setupAll`** đã được chọn sẵn ở đầu file → bấm **Chạy** (cấp quyền 1 lần).
+2. Tự động hoàn tất cả 4 việc: **dựng đủ 4 tab đẹp + biểu đồ**, **tự tìm & lưu `TELEGRAM_CHAT_ID`**, **bật Polling 1 phút/lần**, và **bật nhắc Shut-down `21:00`**!
+
+---
+
+## (Khuyên dùng) Bật Bảng Eisenhower 4 ô (Web App)
+1. Trong Apps Script, bấm **Triển khai → Tùy chọn triển khai mới → Ứng dụng web**.
+2. Chọn **Thực thi dưới dạng:** *Tôi* · **Ai có quyền truy cập:** *Chỉ mình tôi* → bấm **Triển khai**.
+3. Lưu link Web App ra bookmark / màn hình chính: tối hôm trước gõ việc vào 4 ô **Q1–Q4** → bấm **🚀 Đẩy sang Calendar** (hoặc **🧹 Reset bảng**, **→ Sang mai** cho việc sót hôm nay!).
+
+> **Tùy chọn nâng cấp:** Thêm **`LLM_API_KEY`** *(Gemini API key)* trong **Thuộc tính của tập lệnh** nếu muốn phân loại câu việc tự nhiên không cần tiền tố `q1..q4`.
 
 ---
 
